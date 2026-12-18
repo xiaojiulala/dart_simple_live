@@ -99,16 +99,15 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
         () {
           final visible = controller.showControlsState.value &&
               !controller.lockControlsState.value;
-          return AnimatedPositioned(
+          return Positioned(
             left: 0,
             right: 0,
-            top: visible ? 0 : -240.w,
-            duration: const Duration(milliseconds: 200),
+            top: 0,
             child: IgnorePointer(
               ignoring: !visible,
               child: AnimatedOpacity(
                 opacity: visible ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 180),
                 child: Container(
             padding: EdgeInsets.only(
               left: 32.w,
@@ -182,16 +181,15 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
         () {
           final visible = controller.showControlsState.value &&
               !controller.lockControlsState.value;
-          return AnimatedPositioned(
+          return Positioned(
             left: 0,
             right: 0,
-            bottom: visible ? 0 : -320.w,
-            duration: const Duration(milliseconds: 200),
+            bottom: 0,
             child: IgnorePointer(
               ignoring: !visible,
               child: AnimatedOpacity(
                 opacity: visible ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 180),
                 child: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(

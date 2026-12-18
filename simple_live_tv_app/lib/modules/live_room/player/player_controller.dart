@@ -83,16 +83,59 @@ mixin PlayerStateMixin on PlayerMixin {
 
   bool _windowMaximizedBeforeFullScreen = false;
   Offset? _lastMousePosition;
+  DateTime? _suppressHoverShowUntil;
+
+  void _suppressHoverBriefly([int milliseconds = 700]) {
+    _suppressHoverShowUntil =
+        DateTime.now().add(Duration(milliseconds: milliseconds));
+    _lastMousePosition = null;
+  }
 
   void handleMouseHover(PointerHoverEvent event) {
     final prev = _lastMousePosition;
     _lastMousePosition = event.position;
-    // Flutter 桌面端在弹幕滚动/控件重绘/窗口缩放时会派发静止的合成 Hover 事件，
+    final suppressUntil = _suppressHoverShowUntil;
+    if (suppressUntil != null && DateTime.now().isBefore(suppressUntil)) {
+      return;
+    }
+    // Flutter 桌面端在弹幕滚动/控件重绘/窗口缩放时会派发静止或微小的合成 Hover 事件，
     // 仅当指针真实移动超过阈值时才显示并续期控制栏，避免倒计时被无限重置
-    if (prev != null && (event.position - prev).distance <= 2.0) {
+    if (prev == null || (event.position - prev).distance <= 4.0) {
       return;
     }
     showControls();
+  }
+
+  Future<void> _applyWindowsFullScreenChrome() async {
+    if (!Platform.isWindows) {
+      return;
+    }
+    try {
+      await windowManager.setAsFrameless();
+      await windowManager.setResizable(false);
+      await windowManager.setHasShadow(false);
+      await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
+    } catch (e) {
+      Log.w("应用 Windows 全屏边框样式失败: $e");
+    }
+  }
+
+  Future<void> _restoreWindowsWindowChrome() async {
+    if (!Platform.isWindows) {
+      return;
+    }
+    try {
+      await windowManager.setResizable(true);
+      await windowManager.setHasShadow(true);
+      await windowManager.setTitleBarStyle(TitleBarStyle.normal);
+      final size = await windowManager.getSize();
+      if (size.width > 1 && size.height > 1) {
+        await windowManager.setSize(Size(size.width + 1, size.height + 1));
+        await windowManager.setSize(size);
+      }
+    } catch (e) {
+      Log.w("恢复 Windows 窗口边框样式失败: $e");
+    }
   }
 
   Future<void> toggleFullScreen() async {
@@ -108,14 +151,25 @@ mixin PlayerStateMixin on PlayerMixin {
       return;
     }
     try {
+      _suppressHoverBriefly(900);
+      hideControls();
       _windowMaximizedBeforeFullScreen = await windowManager.isMaximized();
       if (_windowMaximizedBeforeFullScreen) {
         await windowManager.restore();
-        await Future.delayed(const Duration(milliseconds: 80));
+        await Future.delayed(const Duration(milliseconds: 120));
       }
+      await _applyWindowsFullScreenChrome();
+      await Future.delayed(const Duration(milliseconds: 16));
       await windowManager.setFullScreen(true);
       fullScreenState.value = true;
       hideControls();
+      unawaited(
+        Future.delayed(const Duration(milliseconds: 300), () async {
+          if (fullScreenState.value) {
+            await _applyWindowsFullScreenChrome();
+          }
+        }),
+      );
     } catch (e) {
       Log.w("进入全屏失败: $e");
     }
@@ -126,7 +180,9 @@ mixin PlayerStateMixin on PlayerMixin {
       return;
     }
     try {
+      _suppressHoverBriefly(500);
       await windowManager.setFullScreen(false);
+      await _restoreWindowsWindowChrome();
       if (_windowMaximizedBeforeFullScreen) {
         await windowManager.maximize();
       }
@@ -144,6 +200,7 @@ mixin PlayerStateMixin on PlayerMixin {
 
   /// 隐藏控制器
   void hideControls() {
+    _suppressHoverBriefly(350);
     showControlsState.value = false;
     hideControlsTimer?.cancel();
   }
