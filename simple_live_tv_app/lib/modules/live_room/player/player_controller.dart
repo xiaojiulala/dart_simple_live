@@ -29,7 +29,8 @@ mixin PlayerMixin {
   /// 视频控制器
   late final videoController = VideoController(
     player,
-    configuration: AppSettingsController.instance.playerCompatMode.value
+    configuration: (Platform.isAndroid &&
+            AppSettingsController.instance.playerCompatMode.value)
         ? const VideoControllerConfiguration(
             vo: 'mediacodec_embed',
             hwdec: 'mediacodec',

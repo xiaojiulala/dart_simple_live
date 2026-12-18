@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,12 +56,13 @@ class LiveRoomPage extends GetView<LiveRoomController> {
     }
     Log.logPrint(key);
 
-    // if (key.logicalKey == LogicalKeyboardKey.escape ||
-    //     key.logicalKey == LogicalKeyboardKey.backspace ||
-    //     key.logicalKey == LogicalKeyboardKey.goBack) {
-    //   // Get.back();
-    //   return;
-    // }
+    if (Platform.isWindows &&
+        (key.logicalKey == LogicalKeyboardKey.escape ||
+            key.logicalKey == LogicalKeyboardKey.backspace ||
+            key.logicalKey == LogicalKeyboardKey.goBack)) {
+      Get.back();
+      return;
+    }
     // 点击OK、Enter、Select键时显示/隐藏控制器
     if (key.logicalKey == LogicalKeyboardKey.select ||
         key.logicalKey == LogicalKeyboardKey.enter ||

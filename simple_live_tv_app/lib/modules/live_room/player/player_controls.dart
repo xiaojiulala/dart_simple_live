@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,15 +26,47 @@ Widget playerControls(VideoState videoState, LiveRoomController controller) {
   return buildControls(videoState, controller);
 }
 
+Widget _buildDesktopAction({
+  required VoidCallback onTap,
+  required Widget child,
+}) {
+  if (!Platform.isWindows) {
+    return child;
+  }
+  return MouseRegion(
+    cursor: SystemMouseCursors.click,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: child,
+    ),
+  );
+}
+
 Widget buildControls(VideoState videoState, LiveRoomController controller) {
   return Stack(
     children: [
       Container(),
       buildDanmuView(videoState, controller),
       _buildLiveEventFlowOverlay(controller),
-      // 点击播放器打开设置
+      // 鼠标悬停显示控制栏（桌面端）及点击播放器打开设置/切换控制栏
       Positioned.fill(
-        child: GestureDetector(onTap: () => showPlayerSettings(controller)),
+        child: Platform.isWindows
+            ? MouseRegion(
+                onHover: (_) => controller.showControls(),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () {
+                    if (controller.showControlsState.value) {
+                      controller.hideControls();
+                    } else {
+                      controller.showControls();
+                    }
+                  },
+                  onSecondaryTap: () => showPlayerSettings(controller),
+                ),
+              )
+            : GestureDetector(onTap: () => showPlayerSettings(controller)),
       ),
       Center(
         child: // 中间
@@ -80,6 +114,22 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (Platform.isWindows) ...[
+                  _buildDesktopAction(
+                    onTap: () => Get.back(),
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 24.w, top: 4.w),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.arrow_back, color: Colors.white, size: 40.w),
+                          AppStyle.hGap8,
+                          Text("返回", style: AppStyle.textStyleWhite),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,39 +227,71 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.arrow_circle_up_rounded,
-                      color: Colors.white,
-                      size: 40.w,
+                    _buildDesktopAction(
+                      onTap: controller.prevChannel,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_circle_up_rounded,
+                            color: Colors.white,
+                            size: 40.w,
+                          ),
+                          AppStyle.hGap16,
+                          Text("上一频道", style: AppStyle.textStyleWhite),
+                        ],
+                      ),
                     ),
-                    AppStyle.hGap16,
-                    Text("上一频道", style: AppStyle.textStyleWhite),
                     AppStyle.hGap32,
-                    Icon(
-                      Icons.arrow_circle_down_rounded,
-                      color: Colors.white,
-                      size: 40.w,
+                    _buildDesktopAction(
+                      onTap: controller.nextChannel,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_circle_down_rounded,
+                            color: Colors.white,
+                            size: 40.w,
+                          ),
+                          AppStyle.hGap16,
+                          Text("下一频道", style: AppStyle.textStyleWhite),
+                        ],
+                      ),
                     ),
-                    AppStyle.hGap16,
-                    Text("下一频道", style: AppStyle.textStyleWhite),
                     AppStyle.hGap32,
-                    Icon(
-                      Icons.arrow_circle_left_outlined,
-                      color: Colors.white,
-                      size: 40.w,
+                    _buildDesktopAction(
+                      onTap: () => showFollowUser(controller),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_circle_left_outlined,
+                            color: Colors.white,
+                            size: 40.w,
+                          ),
+                          AppStyle.hGap16,
+                          Text("关注列表", style: AppStyle.textStyleWhite),
+                        ],
+                      ),
                     ),
-                    AppStyle.hGap16,
-                    Text("关注列表", style: AppStyle.textStyleWhite),
                     AppStyle.hGap32,
-                    Icon(
-                      Icons.arrow_circle_right_outlined,
-                      color: Colors.white,
-                      size: 40.w,
+                    _buildDesktopAction(
+                      onTap: () => showPlayerSettings(controller),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_circle_right_outlined,
+                            color: Colors.white,
+                            size: 40.w,
+                          ),
+                          AppStyle.hGap16,
+                          Icon(Icons.menu, color: Colors.white, size: 44.w),
+                          AppStyle.hGap16,
+                          Text("设置", style: AppStyle.textStyleWhite),
+                        ],
+                      ),
                     ),
-                    AppStyle.hGap16,
-                    Icon(Icons.menu, color: Colors.white, size: 44.w),
-                    AppStyle.hGap16,
-                    Text("设置", style: AppStyle.textStyleWhite),
                   ],
                 ),
               ],

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,13 +33,15 @@ void main() async {
   await Hive.initFlutter();
   //初始化服务
   await initServices();
-  // 强制横屏
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.landscapeRight,
-    DeviceOrientation.landscapeLeft,
-  ]);
-  // 全屏
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
+  if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
+    // 强制横屏
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
+    // 全屏
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
+  }
   runApp(const MyApp());
 }
 

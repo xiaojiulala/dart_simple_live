@@ -1,0 +1,80 @@
+name: tv-app-build-windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref to build, for example tv-1.7.6-fix"
+        required: false
+        default: "tv-1.7.6-fix"
+      upload_release:
+        description: "Upload Windows zip to the matching tv_v<version> Release"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build-tv-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+          cache: true
+
+      - name: Enable Flutter Desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Restore Packages
+        run: |
+          cd simple_live_tv_app
+          flutter pub get
+
+      - name: Build Windows
+        run: |
+          cd simple_live_tv_app
+          flutter build windows --release
+
+      - name: Read version
+        id: version
+        uses: juliangruber/read-file-action@v1
+        with:
+          path: assets/tv_app_version.json
+
+      - name: Package Windows Zip
+        shell: pwsh
+        run: |
+          $version = '${{ fromJson(steps.version.outputs.content).version }}'
+          $releaseDir = Get-ChildItem -Path "simple_live_tv_app/build/windows" -Directory |
+            ForEach-Object { Join-Path $_.FullName "runner/Release" } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+          if (-not $releaseDir) {
+            throw "Windows Release directory not found under simple_live_tv_app/build/windows"
+          }
+          New-Item -ItemType Directory -Force -Path "build_dist" | Out-Null
+          $zipPath = "build_dist/SimpleLive-TV-Windows-x64-v$version.zip"
+          Compress-Archive -Path (Join-Path $releaseDir "*") -DestinationPath $zipPath -Force
+          Get-Item $zipPath | Select-Object Name, Length
+
+      - name: Upload Windows Zip to Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows_tv
+          path: build_dist/*.zip
+
+      - name: Upload Release
+        if: ${{ inputs.upload_release == true }}
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: tv_v${{ fromJson(steps.version.outputs.content).version }}
+          name: SimpleLive TV v${{ fromJson(steps.version.outputs.content).version }}
+          token: ${{ github.token }}
+          files: build_dist/*.zip
