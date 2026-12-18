@@ -56,12 +56,25 @@ class LiveRoomPage extends GetView<LiveRoomController> {
     }
     Log.logPrint(key);
 
-    if (Platform.isWindows &&
-        (key.logicalKey == LogicalKeyboardKey.escape ||
-            key.logicalKey == LogicalKeyboardKey.backspace ||
-            key.logicalKey == LogicalKeyboardKey.goBack)) {
-      Get.back();
-      return;
+    if (Platform.isWindows) {
+      if (key.logicalKey == LogicalKeyboardKey.f11 ||
+          key.logicalKey == LogicalKeyboardKey.keyF) {
+        controller.toggleFullScreen();
+        return;
+      }
+      if (key.logicalKey == LogicalKeyboardKey.escape) {
+        if (controller.fullScreenState.value) {
+          controller.exitFullScreen();
+        } else {
+          Get.back();
+        }
+        return;
+      }
+      if (key.logicalKey == LogicalKeyboardKey.backspace ||
+          key.logicalKey == LogicalKeyboardKey.goBack) {
+        Get.back();
+        return;
+      }
     }
     // 点击OK、Enter、Select键时显示/隐藏控制器
     if (key.logicalKey == LogicalKeyboardKey.select ||

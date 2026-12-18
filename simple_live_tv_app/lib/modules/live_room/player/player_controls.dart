@@ -63,6 +63,7 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
                       controller.showControls();
                     }
                   },
+                  onDoubleTap: () => controller.toggleFullScreen(),
                   onSecondaryTap: () => showPlayerSettings(controller),
                 ),
               )
@@ -292,6 +293,31 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
                         ],
                       ),
                     ),
+                    if (Platform.isWindows) ...[
+                      const Spacer(),
+                      _buildDesktopAction(
+                        onTap: () => controller.toggleFullScreen(),
+                        child: Obx(
+                          () => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                controller.fullScreenState.value
+                                    ? Icons.fullscreen_exit
+                                    : Icons.fullscreen,
+                                color: Colors.white,
+                                size: 44.w,
+                              ),
+                              AppStyle.hGap8,
+                              Text(
+                                controller.fullScreenState.value ? "退出全屏" : "全屏",
+                                style: AppStyle.textStyleWhite,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],

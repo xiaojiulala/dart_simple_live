@@ -11,6 +11,7 @@ import 'package:logger/logger.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:simple_live_core/simple_live_core.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:simple_live_tv_app/app/app_style.dart';
 import 'package:simple_live_tv_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_tv_app/app/log.dart';
@@ -33,7 +34,13 @@ void main() async {
   await Hive.initFlutter();
   //初始化服务
   await initServices();
-  if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    try {
+      await windowManager.ensureInitialized();
+    } catch (e) {
+      Log.w("windowManager init failed: $e");
+    }
+  } else {
     // 强制横屏
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeRight,

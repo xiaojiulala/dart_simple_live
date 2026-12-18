@@ -11,6 +11,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:simple_live_tv_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_tv_app/app/log.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:window_manager/window_manager.dart';
 
 mixin PlayerMixin {
   GlobalKey<VideoState> globalPlayerKey = GlobalKey<VideoState>();
@@ -78,6 +79,49 @@ mixin PlayerStateMixin on PlayerMixin {
 
   /// 自动隐藏提示计时器
   Timer? hideSeekTipTimer;
+
+  bool _windowMaximizedBeforeFullScreen = false;
+
+  Future<void> toggleFullScreen() async {
+    if (fullScreenState.value) {
+      await exitFullScreen();
+    } else {
+      await enterFullScreen();
+    }
+  }
+
+  Future<void> enterFullScreen() async {
+    if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      return;
+    }
+    try {
+      _windowMaximizedBeforeFullScreen = await windowManager.isMaximized();
+      if (_windowMaximizedBeforeFullScreen) {
+        await windowManager.restore();
+        await Future.delayed(const Duration(milliseconds: 80));
+      }
+      await windowManager.setFullScreen(true);
+      fullScreenState.value = true;
+    } catch (e) {
+      Log.w("进入全屏失败: $e");
+    }
+  }
+
+  Future<void> exitFullScreen() async {
+    if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      return;
+    }
+    try {
+      await windowManager.setFullScreen(false);
+      if (_windowMaximizedBeforeFullScreen) {
+        await windowManager.maximize();
+      }
+      _windowMaximizedBeforeFullScreen = false;
+      fullScreenState.value = false;
+    } catch (e) {
+      Log.w("退出全屏失败: $e");
+    }
+  }
 
   Widget? danmakuView;
 
@@ -194,6 +238,10 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
   /// 释放一些系统状态
   Future resetSystem() async {
     await WakelockPlus.disable();
+    if ((Platform.isWindows || Platform.isLinux || Platform.isMacOS) &&
+        fullScreenState.value) {
+      await exitFullScreen();
+    }
   }
 
   /// 是否是IOS16以下
