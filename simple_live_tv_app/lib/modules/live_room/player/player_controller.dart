@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:simple_live_tv_app/app/controller/base_controller.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
@@ -81,6 +82,18 @@ mixin PlayerStateMixin on PlayerMixin {
   Timer? hideSeekTipTimer;
 
   bool _windowMaximizedBeforeFullScreen = false;
+  Offset? _lastMousePosition;
+
+  void handleMouseHover(PointerHoverEvent event) {
+    final prev = _lastMousePosition;
+    _lastMousePosition = event.position;
+    // Flutter 桌面端在弹幕滚动/控件重绘/窗口缩放时会派发静止的合成 Hover 事件，
+    // 仅当指针真实移动超过阈值时才显示并续期控制栏，避免倒计时被无限重置
+    if (prev != null && (event.position - prev).distance <= 2.0) {
+      return;
+    }
+    showControls();
+  }
 
   Future<void> toggleFullScreen() async {
     if (fullScreenState.value) {
@@ -102,6 +115,7 @@ mixin PlayerStateMixin on PlayerMixin {
       }
       await windowManager.setFullScreen(true);
       fullScreenState.value = true;
+      hideControls();
     } catch (e) {
       Log.w("进入全屏失败: $e");
     }
@@ -155,8 +169,8 @@ mixin PlayerStateMixin on PlayerMixin {
     hideControlsTimer?.cancel();
 
     hideControlsTimer = Timer(
-      const Duration(
-        seconds: 5,
+      Duration(
+        seconds: Platform.isWindows ? 3 : 5,
       ),
       hideControls,
     );

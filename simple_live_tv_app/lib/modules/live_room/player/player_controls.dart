@@ -52,19 +52,25 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
       // 鼠标悬停显示控制栏（桌面端）及点击播放器打开设置/切换控制栏
       Positioned.fill(
         child: Platform.isWindows
-            ? MouseRegion(
-                onHover: (_) => controller.showControls(),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    if (controller.showControlsState.value) {
-                      controller.hideControls();
-                    } else {
-                      controller.showControls();
-                    }
-                  },
-                  onDoubleTap: () => controller.toggleFullScreen(),
-                  onSecondaryTap: () => showPlayerSettings(controller),
+            ? Obx(
+                () => MouseRegion(
+                  cursor: (controller.fullScreenState.value &&
+                          !controller.showControlsState.value)
+                      ? SystemMouseCursors.none
+                      : MouseCursor.defer,
+                  onHover: controller.handleMouseHover,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () {
+                      if (controller.showControlsState.value) {
+                        controller.hideControls();
+                      } else {
+                        controller.showControls();
+                      }
+                    },
+                    onDoubleTap: () => controller.toggleFullScreen(),
+                    onSecondaryTap: () => showPlayerSettings(controller),
+                  ),
                 ),
               )
             : GestureDetector(onTap: () => showPlayerSettings(controller)),
@@ -90,15 +96,20 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
 
       // 顶部
       Obx(
-        () => AnimatedPositioned(
-          left: 0,
-          right: 0,
-          top: (controller.showControlsState.value &&
-                  !controller.lockControlsState.value)
-              ? 0
-              : -200.w,
-          duration: const Duration(milliseconds: 200),
-          child: Container(
+        () {
+          final visible = controller.showControlsState.value &&
+              !controller.lockControlsState.value;
+          return AnimatedPositioned(
+            left: 0,
+            right: 0,
+            top: visible ? 0 : -240.w,
+            duration: const Duration(milliseconds: 200),
+            child: IgnorePointer(
+              ignoring: !visible,
+              child: AnimatedOpacity(
+                opacity: visible ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: Container(
             padding: EdgeInsets.only(
               left: 32.w,
               right: 32.w,
@@ -161,19 +172,27 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
               ],
             ),
           ),
-        ),
+              ),
+            ),
+          );
+        },
       ),
       // 底部
       Obx(
-        () => AnimatedPositioned(
-          left: 0,
-          right: 0,
-          bottom: (controller.showControlsState.value &&
-                  !controller.lockControlsState.value)
-              ? 0
-              : -300.w,
-          duration: const Duration(milliseconds: 200),
-          child: Container(
+        () {
+          final visible = controller.showControlsState.value &&
+              !controller.lockControlsState.value;
+          return AnimatedPositioned(
+            left: 0,
+            right: 0,
+            bottom: visible ? 0 : -320.w,
+            duration: const Duration(milliseconds: 200),
+            child: IgnorePointer(
+              ignoring: !visible,
+              child: AnimatedOpacity(
+                opacity: visible ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
@@ -323,7 +342,10 @@ Widget buildControls(VideoState videoState, LiveRoomController controller) {
               ],
             ),
           ),
-        ),
+              ),
+            ),
+          );
+        },
       ),
     ],
   );
