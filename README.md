@@ -92,5 +92,5 @@
 ## 📄 鸣谢与声明
 
 * 感谢 [xiaoyaocz/dart_simple_live](https://github.com/xiaoyaocz/dart_simple_live) 原作者创造了优秀的 SimpleLive 项目。
-* 感谢 [June6699/dart_simple_live](https://github.com/June6699/dart_simple_live) 的前期分支整理。
+* 感谢 [June6699/dart_simple_live](https://github.com/June6699/dart_simple_live) 提供的前期分支与远程同步服务。默认远程同步服务由 June6699 自费维护并授权本项目使用：国内同步站 [www.june6699.top](https://www.june6699.top/)（`wss://june6699.top/sync`），海外同步站 [simple-live-sync.3439394104.workers.dev](https://simple-live-sync.3439394104.workers.dev/)（`wss://simple-live-sync.3439394104.workers.dev/sync`）。
 * 本项目仅用于个人学习、研究及大屏智能电视体验优化，所有直播流及数据源均来源于各大官方平台，遵循 GPL-3.0 开源协议。

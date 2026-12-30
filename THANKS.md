@@ -7,6 +7,10 @@ Simple Live 会继续保持开源和免费使用。感谢赞助维护、提供�
 - 感谢 [xiaoyaocz/dart_simple_live](https://github.com/xiaoyaocz/dart_simple_live) 原作者和上游项目，Simple Live 当前公开仓库基于该项目继续维护。
 - 感谢 [AllLive](https://github.com/xiaoyaocz/AllLive) 提供早期项目基础和思路参考。
 
+## 远程同步服务
+
+- 默认远程同步服务由 [June6699/dart_simple_live](https://github.com/June6699/dart_simple_live) 自费维护并授权本项目使用：国内同步站 [www.june6699.top](https://www.june6699.top/)（`wss://june6699.top/sync`），海外同步站 [simple-live-sync.3439394104.workers.dev](https://simple-live-sync.3439394104.workers.dev/)（`wss://simple-live-sync.3439394104.workers.dev/sync`）。
+
 ## 赞助支持
 
 - 感谢若干微信用户赞助支持项目维护。未确认可公开身份前，这里默认匿名致谢。

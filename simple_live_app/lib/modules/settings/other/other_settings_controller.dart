@@ -248,7 +248,9 @@ class OtherSettingsController extends BaseController {
   String get syncServerUrlSubtitle {
     final configured = SignalRService.configuredUrl;
     final isDefault = configured == SignalRService.kDefaultUrl;
-    return isDefault ? "远程同步使用默认 WebSocket 服务" : configured;
+    return isDefault
+        ? "由 June6699 自费维护并授权使用：$configured"
+        : configured;
   }
 
   String get syncProxyUrl => SignalRService.proxyDisplayName;

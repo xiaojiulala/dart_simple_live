@@ -767,6 +767,13 @@ class SettingsPage extends GetView<SettingsController> {
         AppStyle.vGap24,
         HighlightListTile(
           focusNode: AppFocusNode(),
+          title: "同步服务提供",
+          subtitle: "默认服务由 June6699 自费维护并授权使用",
+          onTap: () => {},
+        ),
+        AppStyle.vGap24,
+        HighlightListTile(
+          focusNode: AppFocusNode(),
           title: "同步代理",
           subtitle: SignalRService.proxyDisplayName,
           onTap: () => {},
