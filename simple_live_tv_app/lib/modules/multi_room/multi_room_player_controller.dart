@@ -6,6 +6,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:simple_live_core/simple_live_core.dart';
 import 'package:simple_live_tv_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_tv_app/app/log.dart';
+import 'package:simple_live_tv_app/app/utils.dart';
 import 'package:simple_live_tv_app/modules/multi_room/multi_room_models.dart';
 
 class MultiRoomPlayerController extends GetxController {
@@ -83,7 +84,10 @@ class MultiRoomPlayerController extends GetxController {
   }
 
   Future<void> _loadQualities(LiveRoomDetail roomDetail) async {
-    _qualities = await item.site.liveSite.getPlayQualites(detail: roomDetail);
+    _qualities = Utils.filterPlayQualitiesForPlatform(
+      item.site.id,
+      await item.site.liveSite.getPlayQualites(detail: roomDetail),
+    );
     if (_qualities.isEmpty) {
       throw Exception("无法读取播放清晰度");
     }

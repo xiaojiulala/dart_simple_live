@@ -475,8 +475,10 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     qualites.clear();
     currentQuality = -1;
     try {
-      var playQualites =
-          await site.liveSite.getPlayQualites(detail: detail.value!);
+      var playQualites = Utils.filterPlayQualitiesForPlatform(
+        site.id,
+        await site.liveSite.getPlayQualites(detail: detail.value!),
+      );
 
       if (playQualites.isEmpty) {
         SmartDialog.showToast("无法读取播放清晰度");

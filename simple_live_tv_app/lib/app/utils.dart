@@ -1,11 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:simple_live_core/simple_live_core.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:simple_live_tv_app/app/app_style.dart';
+import 'package:simple_live_tv_app/app/constant.dart';
 
 class Utils {
   static late PackageInfo packageInfo;
@@ -253,5 +257,19 @@ class Utils {
       return "${(num / 10000.0).toStringAsFixed(1)}万";
     }
     return num.toString();
+  }
+
+  /// Windows 端屏蔽斗鱼 4K 档位，防止性能不足导致掉帧；至少保留 1 个非 4K 档位时才过滤
+  static List<LivePlayQuality> filterPlayQualitiesForPlatform(
+    String siteId,
+    List<LivePlayQuality> qualities,
+  ) {
+    if (!Platform.isWindows || siteId != Constant.kDouyu || qualities.isEmpty) {
+      return qualities;
+    }
+    final filtered = qualities
+        .where((q) => !q.quality.toUpperCase().contains("4K"))
+        .toList();
+    return filtered.isNotEmpty ? filtered : qualities;
   }
 }
